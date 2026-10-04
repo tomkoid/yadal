@@ -13,7 +13,7 @@ panic = "abort"
 strip = true
 
 [dependencies]
-tokio = { version = "1.46.1", features = ["full", "rt"] }
+tokio = { version = "1.46.1", features = ["macros", "rt-multi-thread", "sync", "time"] }
 clap = { version = "4.5", features = ["derive", "string"] }
 futures = "0.3"
 sanitize-filename = "0.6"
@@ -21,7 +21,7 @@ bytes = "1.9"
 serde_json = "1.0"
 anyhow = "1.0"
 indicatif = "0.17"
-tidlers = { git = "https://codeberg.org/tomkoid/tidlers", rev = "7f0a0d012b67bb33ce2b9145074ccb7c4dbe5f7c" }
+tidlers = { git = "https://codeberg.org/tomkoid/tidlers", rev = "0baf49e32a8eb496c169bd932ff835862d5e5e7b" }
 # tidlers = { path = "/home/tom/Coding/rust/tidlers" }
 directories = "5.0"
 dirs = "6.0.0"

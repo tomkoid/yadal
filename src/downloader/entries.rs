@@ -13,6 +13,7 @@ use tidlers::{
     TidalError,
     client::models::{
         album::AlbumResponse,
+        playlist::PlaylistMedia,
         track::{Track, config::TrackPlaybackInfoConfig},
     },
 };
@@ -32,7 +33,7 @@ use crate::{
     types::MediaType,
 };
 
-const TRACK_PAGE_LIMIT: u64 = 100;
+const TRACK_PAGE_LIMIT: u32 = 100;
 const MAX_ATTEMPTS: usize = 3;
 
 struct Batch<'a> {
@@ -322,7 +323,10 @@ impl Downloader {
                         .await
                         .context("Failed to get playlist tracks")?;
 
-                    all_tracks.extend(items.items.into_iter().map(|item| item.item));
+                    all_tracks.extend(items.items.into_iter().filter_map(|item| match item.item {
+                        PlaylistMedia::Track(track) => Some(track),
+                        PlaylistMedia::Video(_) => None,
+                    }));
                     items.total_number_of_items as usize
                 }
                 _ => unreachable!(),
