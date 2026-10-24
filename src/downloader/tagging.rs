@@ -171,18 +171,18 @@ impl Downloader {
                 ItemKey::InitialKey,
                 format!("{}{}", key, key_scale.to_lowercase()),
             ) {
-                eprintln!("{}: failed to write initial key and key scale", full_title);
+                warn("failed to write initial key and key scale");
             }
         }
 
         let write_unsynced_lyrics = |tag: &mut Tag, lyrics: &str| {
             if !tag.insert_text(ItemKey::UnsyncLyrics, lyrics.to_owned()) {
-                eprintln!("{}: failed to write unsynced lyrics", full_title);
+                warn("failed to write unsynced lyrics");
             }
         };
         let write_synced_lyrics = |tag: &mut Tag, lyrics: &str| {
             if !tag.insert_text(ItemKey::Lyrics, lyrics.to_owned()) {
-                eprintln!("{}: failed to write synced lyrics", full_title);
+                warn("failed to write synced lyrics");
             }
         };
         match &metadata.lyrics {
@@ -204,7 +204,7 @@ impl Downloader {
         if let Some(ref release_date) = metadata.release_date
             && !tag.insert_text(ItemKey::RecordingDate, release_date.to_owned())
         {
-            eprintln!("{}: failed to write release date", full_title);
+            warn("failed to write release date");
         }
 
         if let Some(total_discs) = metadata.total_discs {
@@ -225,18 +225,18 @@ impl Downloader {
 
         let write_replaygain_track = |tag: &mut Tag, values: &ReplayGainValues| {
             if !tag.insert_text(ItemKey::ReplayGainTrackGain, values.gain.clone()) {
-                eprintln!("{}: failed to write track ReplayGain gain", full_title);
+                warn("{}: failed to write track ReplayGain gain");
             }
             if !tag.insert_text(ItemKey::ReplayGainTrackPeak, values.peak.clone()) {
-                eprintln!("{}: failed to write track ReplayGain peak", full_title);
+                warn("{}: failed to write track ReplayGain peak");
             }
         };
         let write_replaygain_album = |tag: &mut Tag, values: &ReplayGainValues| {
             if !tag.insert_text(ItemKey::ReplayGainAlbumGain, values.gain.clone()) {
-                eprintln!("{}: failed to write album ReplayGain gain", full_title);
+                warn("{}: failed to write album ReplayGain gain");
             }
             if !tag.insert_text(ItemKey::ReplayGainAlbumPeak, values.peak.clone()) {
-                eprintln!("{}: failed to write album ReplayGain peak", full_title);
+                warn("{}: failed to write album ReplayGain peak");
             }
         };
         match &metadata.replaygain {
