@@ -37,13 +37,13 @@ impl Downloader {
         metadata: &TrackTagMetadata,
         log: &(dyn Fn(String) + Sync),
     ) -> Result<(), TaggingError> {
-        let full_title = if let Some(ref version) = metadata.track_version {
+        let full_track_title = if let Some(ref version) = metadata.track_version {
             metadata.title.clone() + &format!(" ({version})")
         } else {
             metadata.title.clone()
         };
 
-        let warn = |msg: &str| log(format!("{full_title}: {msg}"));
+        let warn = |msg: &str| log(format!("{full_track_title}: {msg}"));
 
         // it might be better to strip the existing tags without saving it to disk and reopening
         strip_tags(output_path)?;
@@ -107,7 +107,9 @@ impl Downloader {
             }
         }
 
-        if let Some(ref album_title) = metadata.album_title {
+        if let Some(ref album_title) = metadata.album_title && let Some(ref album_version) = metadata.album_version {
+            tag.set_album(format!("{album_title} ({album_version})"));
+        } else if let Some(ref album_title) = metadata.album_title {
             tag.set_album(album_title.to_owned());
         }
 
@@ -220,7 +222,7 @@ impl Downloader {
         }
 
         if metadata.tag_title {
-            tag.set_title(full_title.clone());
+            tag.set_title(full_track_title.clone());
         }
 
         let write_replaygain_track = |tag: &mut Tag, values: &ReplayGainValues| {
