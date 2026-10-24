@@ -21,7 +21,7 @@ bytes = "1.9"
 serde_json = "1.0"
 anyhow = "1.0"
 indicatif = "0.17"
-tidlers = { git = "https://codeberg.org/tomkoid/tidlers", rev = "0baf49e32a8eb496c169bd932ff835862d5e5e7b" }
+tidlers = { git = "https://codeberg.org/tomkoid/tidlers", rev = "004cfbf384eee8fa6a4440f89faf6adc2c052af2" }
 # tidlers = { path = "/home/tom/Coding/rust/tidlers" }
 directories = "5.0"
 dirs = "6.0.0"

@@ -37,13 +37,13 @@ impl Downloader {
         metadata: &TrackTagMetadata,
         log: &(dyn Fn(String) + Sync),
     ) -> Result<(), TaggingError> {
-        let full_title = if let Some(ref version) = metadata.track_version {
+        let full_track_title = if let Some(ref version) = metadata.track_version {
             metadata.title.clone() + &format!(" ({version})")
         } else {
             metadata.title.clone()
         };
 
-        let warn = |msg: &str| log(format!("{full_title}: {msg}"));
+        let warn = |msg: &str| log(format!("{full_track_title}: {msg}"));
 
         // it might be better to strip the existing tags without saving it to disk and reopening
         strip_tags(output_path)?;
@@ -107,7 +107,9 @@ impl Downloader {
             }
         }
 
-        if let Some(ref album_title) = metadata.album_title {
+        if let Some(ref album_title) = metadata.album_title && let Some(ref album_version) = metadata.album_version {
+            tag.set_album(format!("{album_title} ({album_version})"));
+        } else if let Some(ref album_title) = metadata.album_title {
             tag.set_album(album_title.to_owned());
         }
 
@@ -171,18 +173,18 @@ impl Downloader {
                 ItemKey::InitialKey,
                 format!("{}{}", key, key_scale.to_lowercase()),
             ) {
-                eprintln!("{}: failed to write initial key and key scale", full_title);
+                warn("failed to write initial key and key scale");
             }
         }
 
         let write_unsynced_lyrics = |tag: &mut Tag, lyrics: &str| {
             if !tag.insert_text(ItemKey::UnsyncLyrics, lyrics.to_owned()) {
-                eprintln!("{}: failed to write unsynced lyrics", full_title);
+                warn("failed to write unsynced lyrics");
             }
         };
         let write_synced_lyrics = |tag: &mut Tag, lyrics: &str| {
             if !tag.insert_text(ItemKey::Lyrics, lyrics.to_owned()) {
-                eprintln!("{}: failed to write synced lyrics", full_title);
+                warn("failed to write synced lyrics");
             }
         };
         match &metadata.lyrics {
@@ -204,7 +206,7 @@ impl Downloader {
         if let Some(ref release_date) = metadata.release_date
             && !tag.insert_text(ItemKey::RecordingDate, release_date.to_owned())
         {
-            eprintln!("{}: failed to write release date", full_title);
+            warn("failed to write release date");
         }
 
         if let Some(total_discs) = metadata.total_discs {
@@ -220,23 +222,23 @@ impl Downloader {
         }
 
         if metadata.tag_title {
-            tag.set_title(full_title.clone());
+            tag.set_title(full_track_title.clone());
         }
 
         let write_replaygain_track = |tag: &mut Tag, values: &ReplayGainValues| {
             if !tag.insert_text(ItemKey::ReplayGainTrackGain, values.gain.clone()) {
-                eprintln!("{}: failed to write track ReplayGain gain", full_title);
+                warn("{}: failed to write track ReplayGain gain");
             }
             if !tag.insert_text(ItemKey::ReplayGainTrackPeak, values.peak.clone()) {
-                eprintln!("{}: failed to write track ReplayGain peak", full_title);
+                warn("{}: failed to write track ReplayGain peak");
             }
         };
         let write_replaygain_album = |tag: &mut Tag, values: &ReplayGainValues| {
             if !tag.insert_text(ItemKey::ReplayGainAlbumGain, values.gain.clone()) {
-                eprintln!("{}: failed to write album ReplayGain gain", full_title);
+                warn("{}: failed to write album ReplayGain gain");
             }
             if !tag.insert_text(ItemKey::ReplayGainAlbumPeak, values.peak.clone()) {
-                eprintln!("{}: failed to write album ReplayGain peak", full_title);
+                warn("{}: failed to write album ReplayGain peak");
             }
         };
         match &metadata.replaygain {

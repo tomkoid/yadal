@@ -42,6 +42,7 @@ pub struct TemplateAlbumCtx<'a> {
     pub title: &'a str,
     pub total_discs: u32,
     pub total_tracks: u32,
+    pub version: Option<&'a str>,
     pub url: String,
 }
 
@@ -137,13 +138,14 @@ pub fn render_track_path(
             url: &track.url,
         },
         album: TemplateAlbumCtx {
-            artists: vec![album.artist.as_str()],
+            artists: album.artists.iter().map(|a| a.as_str()).collect(),
             explicit: album.explicit,
             release: album.release_date.as_deref().and_then(parse_ymd),
             id: &album.id,
             title: &album.title,
             total_discs: album.total_discs,
             total_tracks: album.total_tracks,
+            version: album.version.as_deref(),
             url: format!("https://tidal.com/album/{}", album.id),
         },
         playlist: playlist.map(|(p, position)| TemplatePlaylistCtx {

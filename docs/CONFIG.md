@@ -17,7 +17,7 @@ These options are for downloading tracks and the downloader itself.
 | Field | Explanation | Type | Default | Possible Values |
 | ----- | ----------- | ---- | ------- | --------------- |
 | `output_path`     | Downloaded tracks location | string | `~/Music/yadal` | any |
-| `output_template` | Downloaded track location template (see [templating](#templating)) | string | `{{ album.artists[0] }}/{{ album.title }}/{{ \\"%02d\\"|format(track.number) }} {{ track.title }}{% if track.version %} ({{ track.version }}){% endif %}{% if track.explicit %} (Explicit){% endif %}.{{ track.extension }}` | any |
+| `output_template` | Downloaded track location template (see [templating](#templating)) | string | `{{ album.artists[0] }}/{{ album.title }}{% if album.version %} ({{ album.version }}){% endif %}/{{ \\"%02d\\"|format(track.number) }} {{ track.title }}{% if track.version %} ({{ track.version }}){% endif %}{% if track.explicit %} (Explicit){% endif %}.{{ track.extension }}` | any |
 | `audio_quality`   | Track audio quality | enum | hi-res | `low`, `high`, `lossless`, `hi-res` |
 | `max_parallel`    | Maximum number of parallel track downloads | u32 | 5 | any |
 | `force_download`  | Whether to overwrite existing files | bool | false | any |
@@ -106,6 +106,7 @@ Note that not all variables will exist for a certain track, album, or playlist. 
 | title | Album name | string |
 | total_discs | Total amount of album discs/volumes | int |
 | total_tracks | Total amount of album tracks | int |
+| version | Different variant of the same album, e.g. a remaster or remix | string |
 | url | TIDAL album URL | string |
 
 ### Playlist
