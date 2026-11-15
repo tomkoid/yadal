@@ -32,7 +32,7 @@ async fn load_and_refresh_session(
         println!("token refreshed successfully\n");
         save_session(&client, session_file)?;
     } else {
-        println!("using existing session\n");
+        println!("using token from session file\n");
     }
 
     Ok(client)

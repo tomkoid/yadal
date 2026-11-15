@@ -22,6 +22,7 @@ static TIDAL_REGEX: LazyLock<Regex> = LazyLock::new(|| {
 pub struct Target {
     pub id: String,
     pub media_type: Option<MediaType>,
+    #[allow(dead_code)]
     pub album_name: Option<String>,
 }
 
