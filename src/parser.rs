@@ -10,7 +10,7 @@ static TIDAL_REGEX: LazyLock<Regex> = LazyLock::new(|| {
         r"(?xi)
         ^(?:
             (?:https?://)?(?:www\.|listen\.)?tidal\.com/(?:browse/)?
-            (?P<kind>track|album|playlist)/(?P<id>\d+|{TIDAL_REGEX_UUID})
+            (?P<kind>track|album|playlist)(/(?<album_name>[[[:alnum:]]-%]+))?/(?P<id>\d+|{TIDAL_REGEX_UUID})
             (?:/u|\?.*)?/?
           |
             (?P<raw>\d+|{TIDAL_REGEX_UUID})
@@ -22,11 +22,16 @@ static TIDAL_REGEX: LazyLock<Regex> = LazyLock::new(|| {
 pub struct Target {
     pub id: String,
     pub media_type: Option<MediaType>,
+    pub album_name: Option<String>,
 }
 
 impl Target {
-    pub fn new(id: String, media_type: Option<MediaType>) -> Self {
-        Self { id, media_type }
+    pub fn new(id: String, media_type: Option<MediaType>, album_name: Option<String>) -> Self {
+        Self {
+            id,
+            media_type,
+            album_name,
+        }
     }
 }
 
@@ -40,7 +45,7 @@ fn parse_one(value: &str) -> Option<Target> {
             None
         };
 
-        return Some(Target::new(raw.as_str().to_owned(), typ));
+        return Some(Target::new(raw.as_str().to_owned(), typ, None));
     }
 
     let typ = match caps["kind"].to_ascii_lowercase().as_str() {
@@ -49,8 +54,9 @@ fn parse_one(value: &str) -> Option<Target> {
         "playlist" => Some(MediaType::Playlist),
         _ => None,
     };
+    let album_name = caps.name("album_name").map(|x| x.as_str().to_string());
 
-    Some(Target::new(caps["id"].to_owned(), typ))
+    Some(Target::new(caps["id"].to_owned(), typ, album_name))
 }
 
 /// Parses TIDAL input (URL or ID) and returns Vec<Media>
@@ -105,6 +111,30 @@ mod tests {
         assert_eq!(targets.len(), 1);
         let target = &targets[0];
         assert_eq!(target.id, "55130630");
+        assert!(matches!(target.media_type, Some(MediaType::Album)));
+    }
+    #[test]
+    fn test_parse_album_url_with_name() {
+        let targets = parse_id_input(&["https://tidal.com/album/music-2/269899035"]);
+        assert!(targets.is_some());
+        let targets = targets.unwrap();
+        assert_eq!(targets.len(), 1);
+        let target = &targets[0];
+        assert_eq!(target.id, "269899035");
+        assert_eq!(target.album_name, Some("music-2".to_string()));
+        assert!(matches!(target.media_type, Some(MediaType::Album)));
+    }
+    #[test]
+    fn test_parse_album_url_with_name_complex() {
+        let targets = parse_id_input(&[
+            "https://tidal.com/album/%E6%AE%AF-%E6%AD%BB%E3%81%B8%E8%80%BD%E3%82%8B%E6%83%B3%E3%81%84%E3%81%AF%E6%88%AE%E8%BE%B1%E3%81%99%E3%82%89%E5%96%B0%E3%82%89%E3%81%84-%E5%BD%BC%E6%96%B9%E3%81%AE%E7%94%9F%E3%82%92%E6%84%9B%E3%81%99%E3%82%8B%E7%82%BA%E3%81%AB%E5%91%BD%E3%82%92%E8%AE%83%E3%81%88%E3%82%8B/301122737",
+        ]);
+        assert!(targets.is_some());
+        let targets = targets.unwrap();
+        assert_eq!(targets.len(), 1);
+        let target = &targets[0];
+        assert_eq!(target.id, "301122737");
+        assert_eq!(target.album_name, Some("%E6%AE%AF-%E6%AD%BB%E3%81%B8%E8%80%BD%E3%82%8B%E6%83%B3%E3%81%84%E3%81%AF%E6%88%AE%E8%BE%B1%E3%81%99%E3%82%89%E5%96%B0%E3%82%89%E3%81%84-%E5%BD%BC%E6%96%B9%E3%81%AE%E7%94%9F%E3%82%92%E6%84%9B%E3%81%99%E3%82%8B%E7%82%BA%E3%81%AB%E5%91%BD%E3%82%92%E8%AE%83%E3%81%88%E3%82%8B".to_string()));
         assert!(matches!(target.media_type, Some(MediaType::Album)));
     }
 
