@@ -9,7 +9,7 @@ mod auth;
 mod config;
 mod downloader;
 mod parser;
-mod tracing;
+mod tracing_setup;
 mod types;
 
 use auth::{authenticate, load_or_authenticate};
@@ -30,9 +30,8 @@ use crate::{
 #[tokio::main]
 async fn main() -> Result<()> {
     let cli = Cli::parse();
-    if cli.trace {
-        tracing::enable_tidlers_tracing();
-    }
+
+    tracing_setup::enable_tracing(cli.trace, cli.trace_tidlers);
 
     match cli.command {
         Commands::InitConfigFile => cmd_init_config_file(),

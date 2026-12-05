@@ -34,15 +34,26 @@ pub fn multi_progress() -> &'static MultiProgress {
     MULTI.get_or_init(MultiProgress::new)
 }
 
-pub fn enable_tidlers_tracing() {
+pub fn enable_tracing(enable_yadal: bool, enable_tidlers: bool) {
+    if !enable_yadal && !enable_tidlers {
+        return;
+    }
+
     let fmt_layer = tracing_subscriber::fmt::layer()
         .with_target(false)
         .with_level(true)
         .with_writer(MakeSuspendingWriter)
         .with_ansi(io::stderr().is_terminal());
 
-    let filter_layer = tracing_subscriber::filter::EnvFilter::from_default_env()
-        .add_directive("tidlers=debug".parse().unwrap());
+    let mut filter_layer = tracing_subscriber::filter::EnvFilter::from_default_env();
+
+    if enable_yadal {
+        filter_layer = filter_layer.add_directive("yadal=debug".parse().unwrap());
+    }
+
+    if enable_tidlers {
+        filter_layer = filter_layer.add_directive("tidlers=debug".parse().unwrap());
+    }
 
     tracing_subscriber::registry()
         .with(filter_layer)

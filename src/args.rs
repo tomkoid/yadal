@@ -18,6 +18,10 @@ fn default_session_file() -> PathBuf {
 pub struct Cli {
     /// Enable tracing logs from Tidlers
     #[arg(long)]
+    pub trace_tidlers: bool,
+
+    /// Enable tracing logs from Yadal
+    #[arg(long)]
     pub trace: bool,
 
     #[command(subcommand)]

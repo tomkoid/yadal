@@ -17,6 +17,7 @@ use tidlers::{
         track::{Track, config::TrackPlaybackInfoConfig},
     },
 };
+use tracing::debug;
 
 use crate::{
     downloader::{
@@ -29,7 +30,7 @@ use crate::{
         utils::parse_ymdhms,
     },
     parser::Target,
-    tracing,
+    tracing_setup,
     types::MediaType,
 };
 
@@ -264,12 +265,19 @@ impl Downloader {
 
                 let tracks = self.fetch_collection_tracks(id, media_type).await?;
 
-                println!("fetching album info for playlist tracks...");
+                println!("fetching album info for playlist tracks... (this can take a while)");
 
                 let mut jobs = Vec::new();
                 let mut failed = Vec::new();
 
-                for (index, track) in tracks.into_iter().enumerate() {
+                for (index, track) in tracks.clone().into_iter().enumerate() {
+                    debug!(
+                        "resolving album info for playlist track {}/{}: {}",
+                        index + 1,
+                        tracks.len(),
+                        track.clone().title
+                    );
+
                     let position = index + 1;
 
                     if !self.position_in_range(position) {
@@ -370,9 +378,22 @@ impl Downloader {
                 _ => unreachable!(),
             };
 
+            let print_status = || {
+                println!(
+                    "fetched {}/{} tracks for {} {}...",
+                    all_tracks.len(),
+                    total_items,
+                    media_type,
+                    id
+                );
+            };
+
             if all_tracks.len() >= total_items {
+                print_status();
                 break;
             }
+
+            print_status();
 
             offset += TRACK_PAGE_LIMIT;
         }
@@ -396,7 +417,7 @@ impl Downloader {
             );
         }
 
-        let multi_progress = tracing::multi_progress().clone();
+        let multi_progress = tracing_setup::multi_progress().clone();
         let status_bar = multi_progress.add(ProgressBar::hidden());
         status_bar.set_style(ProgressStyle::default_bar().template("{msg}").unwrap());
         status_bar.enable_steady_tick(Duration::from_millis(100));
