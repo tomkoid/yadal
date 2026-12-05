@@ -75,6 +75,11 @@ Download a playlist:
 yadal download https://tidal.com/playlist/aa692128-2954-4fe1-b5a1-4ede1add485d
 ```
 
+Download an artist's tracks:
+```bash
+yadal download https://tidal.com/artist/28026079/u
+```
+
 Download a playlist and an album after each other:
 ```bash
 yadal download https://tidal.com/playlist/aa692128-2954-4fe1-b5a1-4ede1add485d,https://tidal.com/album/55130630

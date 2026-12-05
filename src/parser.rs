@@ -10,7 +10,7 @@ static TIDAL_REGEX: LazyLock<Regex> = LazyLock::new(|| {
         r"(?xi)
         ^(?:
             (?:https?://)?(?:www\.|listen\.)?tidal\.com/(?:browse/)?
-            (?P<kind>track|album|playlist)(/(?<album_name>[[[:alnum:]]-%]+))?/(?P<id>\d+|{TIDAL_REGEX_UUID})
+            (?P<kind>track|album|playlist|artist)(/(?<album_name>[[[:alnum:]]-%]+))?/(?P<id>\d+|{TIDAL_REGEX_UUID})
             (?:/u|\?.*)?/?
           |
             (?P<raw>\d+|{TIDAL_REGEX_UUID})
@@ -53,6 +53,7 @@ fn parse_one(value: &str) -> Option<Target> {
         "track" => Some(MediaType::Track),
         "album" => Some(MediaType::Album),
         "playlist" => Some(MediaType::Playlist),
+        "artist" => Some(MediaType::Artist),
         _ => None,
     };
     let album_name = caps.name("album_name").map(|x| x.as_str().to_string());
@@ -114,6 +115,17 @@ mod tests {
         assert_eq!(target.id, "55130630");
         assert!(matches!(target.media_type, Some(MediaType::Album)));
     }
+
+    #[test]
+    fn test_parse_artist_url() {
+        let targets = parse_id_input(&["https://tidal.com/artist/28026079/u"]);
+        assert!(targets.is_some());
+        let targets = targets.unwrap();
+        assert_eq!(targets.len(), 1);
+        assert_eq!(targets[0].id, "28026079");
+        assert!(matches!(targets[0].media_type, Some(MediaType::Artist)));
+    }
+
     #[test]
     fn test_parse_album_url_with_name() {
         let targets = parse_id_input(&["https://tidal.com/album/music-2/269899035"]);

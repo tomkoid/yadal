@@ -179,6 +179,7 @@ async fn cmd_download(command: Commands) -> Result<()> {
         MediaTypeArg::Track => Some(MediaType::Track),
         MediaTypeArg::Album => Some(MediaType::Album),
         MediaTypeArg::Playlist => Some(MediaType::Playlist),
+        MediaTypeArg::Artist => Some(MediaType::Artist),
         MediaTypeArg::Auto => None,
     };
 

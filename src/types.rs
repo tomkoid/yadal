@@ -3,4 +3,5 @@ pub enum MediaType {
     Track,
     Album,
     Playlist,
+    Artist,
 }

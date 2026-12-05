@@ -291,6 +291,34 @@ impl Downloader {
                 Ok(ResolvedCollection { jobs, failed })
             }
             MediaType::Track => unreachable!("tracks are resolved with resolve_track"),
+            MediaType::Artist => {
+                let tracks = self.fetch_collection_tracks(id, media_type).await?;
+
+                println!("fetching album info for artist tracks... (this can take a while)");
+
+                let mut jobs = Vec::new();
+                let mut failed = Vec::new();
+
+                for (index, track) in tracks.into_iter().enumerate() {
+                    let position = index + 1;
+
+                    if !self.position_in_range(position) {
+                        continue;
+                    }
+
+                    match self.resolve_track_album(&track).await {
+                        Ok(album) => jobs.push(TrackJob {
+                            track,
+                            album,
+                            playlist: None,
+                            position,
+                        }),
+                        Err(err) => failed.push((track.title.clone(), err)),
+                    }
+                }
+
+                Ok(ResolvedCollection { jobs, failed })
+            }
         }
     }
 
@@ -327,6 +355,16 @@ impl Downloader {
                         PlaylistMedia::Track(track) => Some(track),
                         PlaylistMedia::Video(_) => None,
                     }));
+                    items.total_number_of_items as usize
+                }
+                MediaType::Artist => {
+                    let items = self
+                        .tidal_client
+                        .get_artist_tracks(id.to_string(), Some(TRACK_PAGE_LIMIT), Some(offset))
+                        .await
+                        .context("Failed to get artist tracks")?;
+
+                    all_tracks.extend(items.items);
                     items.total_number_of_items as usize
                 }
                 _ => unreachable!(),

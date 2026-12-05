@@ -34,12 +34,13 @@ pub enum Commands {
 
     /// Download something from TIDAL
     Download {
-        /// TIDAL URL or media ID (track, album, or playlist)
+        /// TIDAL URL or media ID (track, album, playlist, or artist)
         ///
         /// Examples: \
         /// - https://tidal.com/track/437468401 \
         /// - https://tidal.com/album/55130630 \
         /// - https://tidal.com/playlist/aa692128-2954-4fe1-b5a1-4ede1add485d \
+        /// - https://tidal.com/artist/28026079/u \
         /// - 437468401
         #[arg(value_name = "URL_OR_ID", required = true)]
         id: Vec<String>,
@@ -120,6 +121,7 @@ pub enum MediaTypeArg {
     Track,
     Album,
     Playlist,
+    Artist,
 }
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, ValueEnum)]
